@@ -1,6 +1,12 @@
 # IdeaGitTool
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](https://github.com/zephyraft/vs-idea-gittool/blob/master/README.zh-CN.md)
+
+## VS Code 1.85.2 compatibility
+
+Version 0.5.1 lowers the minimum supported VS Code version from 1.90 to 1.85.2. The extension is type-checked against the VS Code 1.85 API. Download the [compatibility VSIX](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.1/ideagittool-0.5.1.vsix) from this fork's GitHub Release.
+
+On VS Code 1.85.2 through 1.87, dialogs and the merge tool open in editor tabs. Pop-out webviews are available starting with VS Code 1.88.
 
 IntelliJ's Git workflow, in VS Code.
 
@@ -25,16 +31,16 @@ code --install-extension ideagittool.ideagittool
 
 Or search for **IdeaGitTool** in the Extensions view, or use the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=ideagittool.ideagittool). VS Code updates the extension automatically when a new version is published.
 
-**Requirements:** VS Code 1.90 or later, and Git 2.25 or later on your `PATH` (or set `ideagittool.gitPath`). The log actions that edit commits without touching the working tree (Drop / Extract Selected Changes, Add Commits to Remote Branch) need Git 2.40 or later, and the `--update-refs` rebase option needs Git 2.38 or later.
+**Requirements:** VS Code 1.85.2 or later, and Git 2.25 or later on your `PATH` (or set `ideagittool.gitPath`). The log actions that edit commits without touching the working tree (Drop / Extract Selected Changes, Add Commits to Remote Branch) need Git 2.40 or later, and the `--update-refs` rebase option needs Git 2.38 or later.
 
 ### From the .vsix package
 
-1. Download [`ideagittool-0.5.0.vsix`](https://github.com/PGshen/vs-idea-gittool/raw/master/releases/ideagittool-0.5.0.vsix) from the `releases/` folder of this repository.
+1. Download [`ideagittool-0.5.1.vsix`](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.1/ideagittool-0.5.1.vsix) from GitHub Releases.
 2. Install it in one of these ways:
    - In VS Code, open the Extensions view (Ctrl+Shift+X / Cmd+Shift+X), click the `⋯` menu at the top, choose **Install from VSIX…** and select the file.
    - Or from a terminal:
      ```
-     code --install-extension ideagittool-0.5.0.vsix
+     code --install-extension ideagittool-0.5.1.vsix
      ```
 3. Reload the window if VS Code asks you to.
 
@@ -43,7 +49,7 @@ To update, install the newer .vsix the same way. To uninstall, find **IdeaGitToo
 ### From source
 
 ```
-git clone https://github.com/PGshen/vs-idea-gittool.git
+git clone https://github.com/zephyraft/vs-idea-gittool.git
 cd vs-idea-gittool
 npm install
 npm run package                                  # builds ideagittool-<version>.vsix
@@ -101,13 +107,13 @@ code --install-extension ideagittool-*.vsix
 - `ideagittool.log.showInEditor`, `ideagittool.log.openOnStartup`, `ideagittool.commit.gpgSign`, `ideagittool.commit.skipHooks`, `ideagittool.ai.*`, `ideagittool.updateMethod`, `ideagittool.push.*`, `ideagittool.annotate.*`, `ideagittool.branches.*`. Open the Settings editor and search for "ideagittool" to see all of them.
 - `ideagittool.inlineBlame.enabled` (default on): show the blame of the caret line at the end of the line. It is hidden while *Annotate with Git Blame* is on.
 - `ideagittool.merge.handleConflicts` (`ask` by default): on the first conflict in a workspace IdeaGitTool asks once whether it should handle conflicts instead of VS Code's built-in conflict UI. If you agree (or set `always`), it turns off `merge-conflict.codeLens.enabled`, `merge-conflict.decorators.enabled` and, when you turned it on, `git.mergeEditor` in your user settings. `never` leaves VS Code's settings alone; they are never changed without your consent. *Restore VS Code's Built-in Merge Conflict UI* puts the previous values back. VS Code's own *Resolve in Merge Editor* button (git extension) cannot be hidden by a setting.
-- `ideagittool.dialogs.openInNewWindow` (default off): open dialogs and the merge window in their own window, like IntelliJ's floating dialogs, instead of an editor tab. The window closes with the dialog.
+- `ideagittool.dialogs.openInNewWindow` (default off) opens dialogs and the merge tool in their own window on VS Code 1.88 and later. The window closes with the dialog.
 - `ideagittool.intellijShortcuts` (default on): Ctrl+T Update Project, Ctrl+Shift+K Push, Ctrl+Shift+` Branches, Alt+` VCS Operations Popup, Ctrl+Alt+N New Branch, Alt+9 Git log, Ctrl+K Commit (only while the Commit view has focus, everywhere with `ideagittool.intellijShortcutsInEditor`). These replace the VS Code defaults on the same keys (for example Ctrl+T *Go to Symbol in Workspace* and Ctrl+Shift+` *New Terminal*). Turn the setting off to keep the VS Code shortcuts.
 
 ## Differences from Rebased
 
 An extension cannot draw floating popups over the VS Code workbench or add menus to the gutter, so:
-- Dialogs open as editor tabs that look like IntelliJ dialogs. With `ideagittool.dialogs.openInNewWindow` they open in their own window instead (VS Code chooses its size and position, and it is not modal). The branches popup is the Branches tab of the Commit tool window, and the actions of the toolbar (Update Project, Push, branch widget) are there too instead of in the status bar.
+- Dialogs open as editor tabs that look like IntelliJ dialogs. On VS Code 1.88 and later, `ideagittool.dialogs.openInNewWindow` opens them in a separate window whose size and position VS Code chooses. The branches popup is the Branches tab of the Commit tool window, and the actions of the toolbar (Update Project, Push, branch widget) are there too instead of in the status bar.
 - Diffs use the VS Code diff editor; merges use an IntelliJ-style three-pane merge window built on CodeMirror.
 - Annotation options live in the hover and the line-number context menu.
 

@@ -59,7 +59,7 @@
       "ideagittool.dialogs.openInNewWindow": {
         "type": "boolean",
         "default": false,
-        "markdownDescription": "Open dialogs (Push, Rebase, Conflicts, \u2026) and the merge window in their own window, like IntelliJ's floating dialogs, instead of an editor tab. Uses VS Code's *Move Editor into New Window*; the window size and position are chosen by VS Code."
+        "markdownDescription": "On VS Code 1.88 and later, open dialogs (Push, Rebase, Conflicts, \u2026) and the merge window in their own window, like IntelliJ's floating dialogs. VS Code chooses the window size and position. On earlier versions, dialogs open in editor tabs."
       }
     }
   },

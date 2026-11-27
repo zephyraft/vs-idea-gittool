@@ -135,7 +135,7 @@
   "config.untrackedFiles.description": "How to show unversioned files in the Commit view.",
   "config.showIgnoredFiles.description": "Show ignored files in the Commit view.",
   "config.repositoryScanMaxDepth.description": "How deep to look for nested Git repositories below each workspace folder.",
-  "config.dialogs.openInNewWindow.markdownDescription": "Open dialogs (Push, Rebase, Conflicts, …) and the merge window in their own window, like IntelliJ's floating dialogs, instead of an editor tab. Uses VS Code's *Move Editor into New Window*; the window size and position are chosen by VS Code.",
+  "config.dialogs.openInNewWindow.markdownDescription": "On VS Code 1.88 and later, open dialogs (Push, Rebase, Conflicts, …) and the merge window in their own window, like IntelliJ's floating dialogs. VS Code chooses the window size and position. On earlier versions, dialogs open in editor tabs.",
   "config.fileStatusColors.description": "Color file names in the Explorer and editor tabs by their Git status, like IntelliJ.",
   "config.commit.gpgSign.description": "Sign commits with GPG key (git commit -S). Like IntelliJ, this is a setting, not a commit option.",
   "config.commit.includeActiveChangelist.description": "Include new changes of the active changelist into the commit automatically (check them in the Commit tool window).",

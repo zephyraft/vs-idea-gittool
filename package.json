@@ -2,7 +2,7 @@
   "name": "ideagittool",
   "displayName": "IdeaGitTool",
   "description": "The Rebased / IntelliJ git client, remade as a VS Code extension: git log with graph, commit tool window, shelf, branches popup, interactive rebase, push/update dialogs, conflicts resolver and annotations.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publisher": "ideagittool",
   "license": "Apache-2.0",
   "repository": {
@@ -15,7 +15,7 @@
   },
   "icon": "media/ideagittool.png",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.85.2"
   },
   "categories": [
     "SCM Providers",
@@ -1872,7 +1872,7 @@
     "@codemirror/view": "^6.34.1",
     "@lezer/highlight": "^1.2.1",
     "@types/node": "^20.16.10",
-    "@types/vscode": "^1.90.0",
+    "@types/vscode": "1.85.0",
     "@vscode/test-electron": "^2.4.1",
     "@vscode/vsce": "^3.2.1",
     "esbuild": "^0.24.0",

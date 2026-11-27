@@ -1,6 +1,12 @@
 # IdeaGitTool
 
-[English](README.md) | 简体中文
+[English](https://github.com/zephyraft/vs-idea-gittool/blob/master/README.md) | 简体中文
+
+## VS Code 1.85.2 兼容说明
+
+0.5.1 将最低支持版本从 VS Code 1.90 降至 1.85.2，扩展使用 VS Code 1.85 的 API 类型声明进行检查。可从本仓库的 GitHub Release 下载[兼容版 VSIX](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.1/ideagittool-0.5.1.vsix)。
+
+在 VS Code 1.85.2 到 1.87 中，对话框和合并工具以编辑器标签页打开。独立窗口模式需要 VS Code 1.88 或更高版本。
 
 在 VS Code 里使用 IntelliJ 的 Git 工作流。
 
@@ -27,16 +33,16 @@ code --install-extension ideagittool.ideagittool
 
 也可以在扩展视图里搜索 **IdeaGitTool**，或打开[插件市场页面](https://marketplace.visualstudio.com/items?itemName=ideagittool.ideagittool)安装。插件市场发布新版本后，VS Code 会自动更新。
 
-**环境要求：** VS Code 1.90 或更高版本；Git 2.25 或更高版本，并已加入 `PATH`（也可以在设置 `ideagittool.gitPath` 里指定 git 路径）。Log 里不动工作区直接改提交的操作（Drop / Extract Selected Changes、Add Commits to Remote Branch）需要 Git 2.40 或更高版本；Rebase 的 `--update-refs` 选项需要 Git 2.38 或更高版本。
+**环境要求：** VS Code 1.85.2 或更高版本，并且 Git 2.25 或更高版本已加入 `PATH`（也可以在设置 `ideagittool.gitPath` 里指定 Git 路径）。Log 里不动工作区直接改提交的操作（Drop / Extract Selected Changes、Add Commits to Remote Branch）需要 Git 2.40 或更高版本。Rebase 的 `--update-refs` 选项需要 Git 2.38 或更高版本。
 
 ### 用 .vsix 安装包安装
 
-1. 从本仓库的 `releases/` 目录下载 [`ideagittool-0.5.0.vsix`](https://github.com/PGshen/vs-idea-gittool/raw/master/releases/ideagittool-0.5.0.vsix)。
+1. 从 GitHub Releases 下载 [`ideagittool-0.5.1.vsix`](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.1/ideagittool-0.5.1.vsix)。
 2. 任选一种方式安装：
    - 在 VS Code 里打开扩展视图（Ctrl+Shift+X / Cmd+Shift+X），点顶部的 `⋯` 菜单，选 **Install from VSIX…**（从 VSIX 安装），再选中下载的文件。
    - 或者在终端里运行：
      ```
-     code --install-extension ideagittool-0.5.0.vsix
+     code --install-extension ideagittool-0.5.1.vsix
      ```
 3. 如果 VS Code 提示重新加载窗口，点确定即可。
 
@@ -45,7 +51,7 @@ code --install-extension ideagittool.ideagittool
 ### 从源码构建安装
 
 ```
-git clone https://github.com/PGshen/vs-idea-gittool.git
+git clone https://github.com/zephyraft/vs-idea-gittool.git
 cd vs-idea-gittool
 npm install
 npm run package                                  # 生成 ideagittool-<version>.vsix
@@ -121,13 +127,13 @@ code --install-extension ideagittool-*.vsix
 - `ideagittool.log.showInEditor`、`ideagittool.log.openOnStartup`、`ideagittool.commit.gpgSign`、`ideagittool.commit.skipHooks`、`ideagittool.ai.*`、`ideagittool.updateMethod`、`ideagittool.push.*`、`ideagittool.annotate.*`、`ideagittool.branches.*` 等。在设置编辑器里搜索 "ideagittool" 可以看到全部设置。
 - `ideagittool.inlineBlame.enabled`（默认开启）：在光标所在行的行尾显示该行最后一次提交的信息。打开 *Annotate with Git Blame* 时会自动隐藏。
 - `ideagittool.merge.handleConflicts`（默认 `ask`）：工作区里第一次出现冲突时询问一次，是否由 IdeaGitTool 代替 VS Code 自带的冲突界面处理冲突。同意（或设为 `always`）后，会在用户设置里关闭 `merge-conflict.codeLens.enabled`、`merge-conflict.decorators.enabled`，以及你手动打开过的 `git.mergeEditor`。设为 `never` 则不改动 VS Code 的设置；未经你同意绝不修改。命令 *Restore VS Code's Built-in Merge Conflict UI* 可恢复原来的值。git 扩展自带的 *Resolve in Merge Editor* 按钮没有对应的设置，无法隐藏。
-- `ideagittool.dialogs.openInNewWindow`（默认关闭）：对话框和合并窗口改为在独立窗口中打开，像 IntelliJ 的浮动对话框一样，而不是编辑器标签页。对话框关闭时窗口也随之关闭。
+- `ideagittool.dialogs.openInNewWindow` 默认关闭。在 VS Code 1.88 及以上版本中，开启此设置可在独立窗口打开对话框和合并工具。对话框关闭时窗口也随之关闭。
 - `ideagittool.intellijShortcuts`（默认开启）：Ctrl+T 更新项目、Ctrl+Shift+K 推送、Ctrl+Shift+` 分支菜单、Alt+` VCS Operations Popup、Ctrl+Alt+N 新建分支、Alt+9 打开 Git 日志、Ctrl+K 提交（仅在 Commit 视图有焦点时；开启 `ideagittool.intellijShortcutsInEditor` 后在任何位置生效）。这些快捷键会覆盖 VS Code 在同样按键上的默认功能（例如 Ctrl+T 的"转到工作区中的符号"、Ctrl+Shift+` 的"新建终端"）。关闭此设置即可恢复 VS Code 的快捷键。
 
 ## 与 Rebased 的差异
 
 插件没法在 VS Code 工作台上方画悬浮的弹出层，也不能在行号栏加菜单，因此：
-- 对话框以编辑器标签页的形式打开，外观做成 IntelliJ 对话框的样子。打开设置 `ideagittool.dialogs.openInNewWindow` 后会改为在独立窗口里打开（窗口大小和位置由 VS Code 决定，且不是模态窗口）。分支弹出菜单做成了 Commit 工具窗口里的 Branches 标签页，原本在工具栏上的操作（Update Project、Push、分支组件）也都放在这里，不再放在状态栏。
+- 对话框以编辑器标签页的形式打开，外观做成 IntelliJ 对话框的样子。在 VS Code 1.88 及以上版本中，`ideagittool.dialogs.openInNewWindow` 可在独立窗口打开对话框，窗口大小和位置由 VS Code 决定。分支弹出菜单做成了 Commit 工具窗口里的 Branches 标签页，原本在工具栏上的操作（Update Project、Push、分支组件）也都放在这里，不再放在状态栏。
 - Diff 使用 VS Code 的 diff 编辑器；合并使用基于 CodeMirror 实现的 IntelliJ 风格三栏合并窗口。
 - Blame 注解的选项放在悬停提示和行号区的右键菜单里。
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Lower the minimum supported VS Code version to 1.85.2.
+- Open dialogs and the merge tool in editor tabs on VS Code 1.85.2 through 1.87, where auxiliary windows cannot host webviews.
+
 ## 0.5.0
 
 - Commit tool window: *Generate Commit Message with AI*, for OpenAI-compatible endpoints and the Anthropic API (#22).

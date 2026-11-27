@@ -135,7 +135,7 @@
   "config.untrackedFiles.description": "如何在提交视图中显示未进行版本控制的文件。",
   "config.showIgnoredFiles.description": "在提交视图中显示已忽略的文件。",
   "config.repositoryScanMaxDepth.description": "在每个工作区文件夹下查找嵌套 Git 仓库的深度。",
-  "config.dialogs.openInNewWindow.markdownDescription": "在独立窗口中打开对话框（推送、变基、冲突、…）和合并窗口，类似 IntelliJ 的浮动对话框，而不是编辑器标签页。使用 VS Code 的*将编辑器移到新窗口*；窗口大小和位置由 VS Code 决定。",
+  "config.dialogs.openInNewWindow.markdownDescription": "在 VS Code 1.88 及以上版本中，在独立窗口打开对话框（推送、变基、冲突、…）和合并窗口，类似 IntelliJ 的浮动对话框。窗口大小和位置由 VS Code 决定。在较早版本中，对话框以编辑器标签页打开。",
   "config.fileStatusColors.description": "像 IntelliJ 一样，在资源管理器和编辑器标签页中按 Git 状态为文件名着色。",
   "config.commit.gpgSign.description": "使用 GPG 密钥对提交签名 (git commit -S)。与 IntelliJ 一样，这是一项设置，而不是提交选项。",
   "config.commit.includeActiveChangelist.description": "自动将活动更改列表中的新更改包含到提交中（在提交工具窗口中勾选它们）。",
