@@ -4,7 +4,7 @@
 
 ## VS Code 1.85.2 兼容说明
 
-0.5.1 将最低支持版本从 VS Code 1.90 降至 1.85.2，扩展使用 VS Code 1.85 的 API 类型声明进行检查。可从本仓库的 GitHub Release 下载[兼容版 VSIX](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.1/ideagittool-0.5.1.vsix)。
+0.5.0-legacy 将最低支持版本从 VS Code 1.90 降至 1.85.2，扩展使用 VS Code 1.85 的 API 类型声明进行检查。可从本仓库的 GitHub Release 下载[兼容版 VSIX](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.0-legacy/ideagittool-0.5.0-legacy.vsix)。
 
 在 VS Code 1.85.2 到 1.87 中，对话框和合并工具以编辑器标签页打开。独立窗口模式需要 VS Code 1.88 或更高版本。
 
@@ -37,14 +37,16 @@ code --install-extension ideagittool.ideagittool
 
 ### 用 .vsix 安装包安装
 
-1. 从 GitHub Releases 下载 [`ideagittool-0.5.1.vsix`](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.1/ideagittool-0.5.1.vsix)。
+1. 从 GitHub Releases 下载 [`ideagittool-0.5.0-legacy.vsix`](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.0-legacy/ideagittool-0.5.0-legacy.vsix)。
 2. 任选一种方式安装：
    - 在 VS Code 里打开扩展视图（Ctrl+Shift+X / Cmd+Shift+X），点顶部的 `⋯` 菜单，选 **Install from VSIX…**（从 VSIX 安装），再选中下载的文件。
    - 或者在终端里运行：
      ```
-     code --install-extension ideagittool-0.5.1.vsix
+     code --install-extension ideagittool-0.5.0-legacy.vsix
      ```
 3. 如果 VS Code 提示重新加载窗口，点确定即可。
+
+如果已经安装 0.5.0 或更高版本，可运行 `code --install-extension ideagittool-0.5.0-legacy.vsix --force` 切换到兼容版。
 
 升级时用同样的方式安装新版本的 .vsix。卸载时在扩展视图里找到 **IdeaGitTool**，选择 **卸载**。
 

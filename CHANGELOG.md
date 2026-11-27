@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-legacy
+
+- Publish the VS Code 1.85.2 compatibility build under the legacy version number.
+
 ## 0.5.1
 
 - Lower the minimum supported VS Code version to 1.85.2.

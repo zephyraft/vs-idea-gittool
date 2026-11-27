@@ -4,7 +4,7 @@ English | [简体中文](https://github.com/zephyraft/vs-idea-gittool/blob/maste
 
 ## VS Code 1.85.2 compatibility
 
-Version 0.5.1 lowers the minimum supported VS Code version from 1.90 to 1.85.2. The extension is type-checked against the VS Code 1.85 API. Download the [compatibility VSIX](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.1/ideagittool-0.5.1.vsix) from this fork's GitHub Release.
+Version 0.5.0-legacy lowers the minimum supported VS Code version from 1.90 to 1.85.2. The extension is type-checked against the VS Code 1.85 API. Download the [compatibility VSIX](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.0-legacy/ideagittool-0.5.0-legacy.vsix) from this fork's GitHub Release.
 
 On VS Code 1.85.2 through 1.87, dialogs and the merge tool open in editor tabs. Pop-out webviews are available starting with VS Code 1.88.
 
@@ -35,14 +35,16 @@ Or search for **IdeaGitTool** in the Extensions view, or use the [Marketplace pa
 
 ### From the .vsix package
 
-1. Download [`ideagittool-0.5.1.vsix`](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.1/ideagittool-0.5.1.vsix) from GitHub Releases.
+1. Download [`ideagittool-0.5.0-legacy.vsix`](https://github.com/zephyraft/vs-idea-gittool/releases/download/v0.5.0-legacy/ideagittool-0.5.0-legacy.vsix) from GitHub Releases.
 2. Install it in one of these ways:
    - In VS Code, open the Extensions view (Ctrl+Shift+X / Cmd+Shift+X), click the `⋯` menu at the top, choose **Install from VSIX…** and select the file.
    - Or from a terminal:
      ```
-     code --install-extension ideagittool-0.5.1.vsix
+     code --install-extension ideagittool-0.5.0-legacy.vsix
      ```
 3. Reload the window if VS Code asks you to.
+
+If VS Code already has version 0.5.0 or later installed, run `code --install-extension ideagittool-0.5.0-legacy.vsix --force` to switch to the legacy build.
 
 To update, install the newer .vsix the same way. To uninstall, find **IdeaGitTool** in the Extensions view and choose **Uninstall**.
 
