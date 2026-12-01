@@ -4,7 +4,7 @@ import { ActionButton } from '../lib/components';
 import { Icon } from '../lib/icons';
 import { t } from '../lib/l10n';
 import { anchorBelow, MenuEntry, showMenu } from '../lib/menu';
-import { call, persist, persisted } from '../lib/rpc';
+import { call, persist, persisted, send } from '../lib/rpc';
 import { graphOptionsMenu, runCommitAction, viewOptionsMenu } from './menus';
 import { store, useStore } from './store';
 
@@ -285,6 +285,7 @@ export function FilterBar({ onGoTo }: { onGoTo: () => void }) {
       ) : (
         <>
           <ActionButton icon="general/refresh" tip={t('Refresh')} shortcut="Ctrl+F5" onClick={() => void call('refreshRepo').then(() => store.setFilters(store.filters))} />
+          <ActionButton icon="vcs/diff" tip={t('Review GitLab Merge Request')} onClick={() => send('command', { id: 'ideagittool.gitLabReview', args: { root: s.init.multi ? undefined : s.root } })} />
           <ActionButton icon="dvcs/cherryPick" tip={t('Cherry-Pick')} disabled={!selectedNotInHead || s.head.operation !== 'none'} onClick={() => runCommitAction('cherryPick')} />
           <ActionButton icon="general/show" tip={t('View Options')} menu={viewOptionsMenu} />
           <ActionButton icon="general/search" tip={t('Go To Hash/Branch/Tag')} shortcut="Ctrl+F" onClick={onGoTo} />

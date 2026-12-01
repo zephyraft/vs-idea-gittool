@@ -16,6 +16,7 @@ import {
   LogMode,
   LogRepo,
   LogUiSettings,
+  MergeRequestReview,
   RefreshEvent,
   RowData,
   RowsResult,
@@ -60,6 +61,7 @@ export class LogTab implements vscode.Disposable {
   private repo: Repository;
   private readonly disposables: vscode.Disposable[] = [];
   private conn: WebviewConnection | undefined;
+  private review: MergeRequestReview | undefined;
   private me = { name: '', email: '' };
   private onTitleEmitter = new vscode.EventEmitter<string>();
   readonly onTitle = this.onTitleEmitter.event;
@@ -130,6 +132,11 @@ export class LogTab implements vscode.Disposable {
     return (root && this.model.repositories.find(r => r.root === root)) || this.repo;
   }
 
+  showReview(review?: MergeRequestReview) {
+    this.review = review;
+    this.conn?.post('review', review);
+  }
+
   /** Attaches the webview (panel or view). */
   attach(webview: vscode.Webview) {
     this.conn?.dispose();
@@ -152,6 +159,9 @@ export class LogTab implements vscode.Disposable {
       pickDate: (p: { which: 'since' | 'until' }) => this.pickDate(p.which),
       pickBranches: () => this.pickBranches(),
       copy: (text: string) => vscode.env.clipboard.writeText(text),
+      reviewState: () => this.conn?.post('review', this.review),
+      closeReview: () => this.showReview(),
+      openReviewLink: () => this.review && vscode.env.openExternal(vscode.Uri.parse(this.review.url)),
       newTab: (p?: { filters?: LogFilters }) => vscode.commands.executeCommand('ideagittool.log.newTab', { root: this.repo.root, filters: p?.filters, multi: this.state.multi }),
       input: (p: { title: string; prompt?: string; value?: string }) => vscode.window.showInputBox({ title: p.title, prompt: p.prompt, value: p.value }),
       refreshRepo: () => Promise.all(this.model.repositories.map(r => r.refresh())),
@@ -197,6 +207,7 @@ export class LogTab implements vscode.Disposable {
       settings: getLogSettings(this.ctx),
       me: this.me,
       compare: this.state.compare,
+      review: this.review,
       select: this.state.select,
     };
   }
@@ -477,7 +488,8 @@ export class LogTab implements vscode.Disposable {
   }
 
   private fileDiff(change: Change, left: string, right: string, context: number): Promise<FileDiffResult> {
-    const repo = this.repoByRoot(change.root);
+    const reviewRepo = change.root === this.review?.root ? this.ctx.repos.get(change.root) : undefined;
+    const repo = reviewRepo ?? this.repoByRoot(change.root);
     return fileDiff(repo, change, left === REV_EMPTY ? EMPTY_TREE : left, right, context);
   }
 

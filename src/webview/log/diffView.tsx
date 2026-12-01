@@ -102,13 +102,14 @@ function Unified({ items, onExpand }: { items: Item[]; onExpand: () => void }) {
  */
 export function DiffPreview() {
   const s = useStore();
-  const change = s.previewChange ?? s.details?.changes[0];
+  const d = s.displayedDetails;
+  const change = s.previewChange ?? d?.changes[0];
+  const reviewing = !!s.review;
   const settings = s.settings;
   const [diff, setDiff] = useState<FileDiffResult | undefined>();
   const [loading, setLoading] = useState(false);
   const [full, setFull] = useState(false);
   const body = useRef<HTMLDivElement>(null);
-  const d = s.details;
   const revs = change && d ? (d.revs?.[change.root] ?? { left: d.left, right: d.right }) : undefined;
   const collapse = settings.diffCollapseUnchanged && !full;
 
@@ -147,7 +148,7 @@ export function DiffPreview() {
       <ActionButton icon="general/up" tip={t('Previous Difference')} shortcut="Shift+F7" disabled={!aligned?.blocks || current <= 0} onClick={() => go(-1)} />
       <ActionButton icon="general/down" tip={t('Next Difference')} shortcut="F7" disabled={!aligned?.blocks || current >= (aligned?.blocks ?? 0) - 1} onClick={() => go(1)} />
       <ActionButton icon="general/externalTools" tip={t('Open in Editor')} disabled={!change} onClick={() => change && changeAction('diff', [change])} />
-      <ActionButton icon="general/edit" tip={t('Jump to Source')} shortcut="F4" disabled={!change || change.status === 'D'} onClick={() => change && changeAction('editSource', [change])} />
+      {!reviewing && <ActionButton icon="general/edit" tip={t('Jump to Source')} shortcut="F4" disabled={!change || change.status === 'D'} onClick={() => change && changeAction('editSource', [change])} />}
       <span class="toolbar-separator" />
       <ActionButton
         icon={settings.diffUnified ? 'diff/unified' : 'diff/sideBySide'}
@@ -185,12 +186,12 @@ export function DiffPreview() {
         e.preventDefault();
         e.stopPropagation();
         showMenu([
-          { label: t('Jump to Source'), icon: 'general/edit', shortcut: 'F4', disabled: !change || change.status === 'D', action: () => change && changeAction('editSource', [change]) },
+          ...(!reviewing ? [{ label: t('Jump to Source'), icon: 'general/edit', shortcut: 'F4', disabled: !change || change.status === 'D', action: () => change && changeAction('editSource', [change]) }] : []),
           { label: t('Open in Editor'), icon: 'general/externalTools', disabled: !change, action: () => change && changeAction('diff', [change]) },
         ], anchorAt(e));
       }}
       onKeyDown={e => {
-        if (e.key === 'F4' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        if (!reviewing && e.key === 'F4' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
           e.preventDefault();
           e.stopPropagation();
           if (change && change.status !== 'D') changeAction('editSource', [change]);

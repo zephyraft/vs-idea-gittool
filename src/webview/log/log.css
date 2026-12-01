@@ -9,6 +9,16 @@ body {
   background: var(--bg-editor);
 }
 
+.review-root {
+  flex-direction: column;
+}
+
+.review-root .banner span[title] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Vertical "Branches" stripe on the left (collapsed branches pane). */
 .branches-stripe {
   width: 22px;

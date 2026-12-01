@@ -1,6 +1,16 @@
 {
   "configuration": {
     "properties": {
+      "ideagittool.gitLab.servers": {
+        "type": "object",
+        "scope": "application",
+        "default": {},
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^https?://[^/?#@]+/?$"
+        },
+        "markdownDescription": "Map each Git remote host or endpoint to its GitLab web URL. For example, map `ssh://gitlab.example.com:2222` to `http://gitlab.example.com:10580`. Add one row per server. [Manage GitLab Access Tokens](command:ideagittool.gitLabReview.manageTokens)"
+      },
       "ideagittool.log.showInEditor": {
         "type": "boolean",
         "default": false,
@@ -144,6 +154,26 @@
       "category": "IdeaGitTool"
     },
     {
+      "command": "ideagittool.gitLabReview",
+      "title": "Review GitLab Merge Request",
+      "category": "IdeaGitTool"
+    },
+    {
+      "command": "ideagittool.gitLabReview.configure",
+      "title": "Configure GitLab Connection",
+      "category": "IdeaGitTool"
+    },
+    {
+      "command": "ideagittool.gitLabReview.manageTokens",
+      "title": "Manage GitLab Access Tokens",
+      "category": "IdeaGitTool"
+    },
+    {
+      "command": "ideagittool.gitLabReview.openLink",
+      "title": "Review GitLab Merge Request by Link",
+      "category": "IdeaGitTool"
+    },
+    {
       "command": "ideagittool.showCommitDiff",
       "title": "Show Commit Diff",
       "category": "IdeaGitTool"
@@ -176,6 +206,18 @@
   },
   "menus": {
     "commandPalette": [
+      {
+        "command": "ideagittool.gitLabReview",
+        "when": "ideagittool.hasRepository"
+      },
+      {
+        "command": "ideagittool.gitLabReview.manageTokens",
+        "when": "false"
+      },
+      {
+        "command": "ideagittool.gitLabReview.openLink",
+        "when": "ideagittool.hasRepository"
+      },
       {
         "command": "ideagittool.log.selectCommit",
         "when": "false"

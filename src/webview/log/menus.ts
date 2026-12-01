@@ -194,15 +194,23 @@ export function refActions(r: MergedRef, current: string | undefined): MenuEntry
 }
 
 export function changeAction(id: string, changes: Change[]) {
-  const d = store.details;
+  const d = store.displayedDetails;
   if (!d || !changes.length) return;
-  send('changeAction', { id, changes, left: d.left, right: d.right, hashes: store.selectedRows().map(r => r.h) });
+  const hashes = store.review ? [] : store.selectedRows().map(r => r.h);
+  send('changeAction', { id, changes, left: d.left, right: d.right, hashes });
 }
 
 /** Vcs.Log.ChangesBrowser.Popup */
 export async function changesMenu(anchor: Anchor, changes: Change[]) {
   const none = changes.length === 0;
   const c = (id: string) => () => changeAction(id, changes);
+  if (store.review) {
+    showMenu([
+      { label: t('Show Diff'), icon: 'vcs/diff', shortcut: 'Ctrl+D', disabled: none, action: c('diff') },
+      { label: t('Copy Path'), icon: 'general/copy', disabled: none, action: c('copyPath') },
+    ], anchor);
+    return;
+  }
   const single = store.selection.size === 1;
   const merge = single && (store.selectedRows()[0]?.p.length ?? 0) > 1;
   // In-memory editing (GitSingleCommitEditingAction): one commit of the current branch, no merges, no operation in progress.

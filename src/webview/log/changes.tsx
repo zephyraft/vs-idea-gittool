@@ -34,18 +34,19 @@ function fileNode(c: Change, flat: boolean): CNode {
 
 function ChangesTree() {
   const s = useStore();
-  const d = s.details;
+  const d = s.displayedDetails;
+  const reviewing = !!s.review;
   const grouped = s.settings.changesGroupByDirectory;
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
   const changes = useMemo(() => {
     let list = d?.changes ?? [];
-    if (s.settings.showOnlyAffectedChanges && s.filters.paths.length) {
+    if (!reviewing && s.settings.showOnlyAffectedChanges && s.filters.paths.length) {
       list = list.filter(c => s.filters.paths.some(p => c.path === p || c.path.startsWith(p + '/') || c.oldPath === p));
     }
     return list;
-  }, [d, s.settings.showOnlyAffectedChanges, s.filters.paths]);
+  }, [d, reviewing, s.settings.showOnlyAffectedChanges, s.filters.paths]);
 
   const nodes = useMemo((): CNode[] => {
     if (!d) return [];
@@ -60,7 +61,7 @@ function ChangesTree() {
     }
     const n = changes.length;
     const roots = [...new Set(changes.map(c => c.root))];
-    const byRepo = s.init.multi && s.settings.changesGroupByRepository && roots.length > 0;
+    const byRepo = !reviewing && s.init.multi && s.settings.changesGroupByRepository && roots.length > 0;
     const children: CNode[] = byRepo
       ? roots.map(root => {
           const repo = s.repos.find(r => r.root === root);
@@ -86,7 +87,7 @@ function ChangesTree() {
         children,
       },
     ];
-  }, [changes, grouped, d, s.settings.changesGroupByRepository, s.repos]);
+  }, [changes, grouped, d, reviewing, s.settings.changesGroupByRepository, s.repos]);
 
   const expanded = useMemo(() => {
     const all = new Set<string>();
@@ -125,7 +126,7 @@ function ChangesTree() {
     return <div class="changes-empty">{s.selection.size ? (s.detailsLoading ? '' : t('Select commit to view changes')) : t('No commits selected')}</div>;
   }
   if (changes.length === 0 && !d.toParents) {
-    const merge = s.selection.size === 1 && (s.selectedRows()[0]?.p.length ?? 0) > 1;
+    const merge = !reviewing && s.selection.size === 1 && (s.selectedRows()[0]?.p.length ?? 0) > 1;
     return (
       <div class="changes-empty">
         {merge ? (
@@ -136,7 +137,7 @@ function ChangesTree() {
               {t('Show changes to parents')}
             </span>
           </>
-        ) : s.settings.showOnlyAffectedChanges && s.filters.paths.length ? (
+        ) : !reviewing && s.settings.showOnlyAffectedChanges && s.filters.paths.length ? (
           <>
             {t('No changes that affect selected paths.')}
             <br />
@@ -167,7 +168,7 @@ function ChangesTree() {
         if (lead?.data?.change && store.previewChange !== lead.data.change) {
           store.previewChange = lead.data.change;
           store.emit();
-          if (sel.size === 1) changeAction('followDiff', [lead.data.change]);
+          if (!reviewing && sel.size === 1) changeAction('followDiff', [lead.data.change]);
         }
       }}
       onOpen={n => n.data?.change && changeAction('diff', [n.data.change])}
@@ -177,7 +178,7 @@ function ChangesTree() {
           changeAction('diff', ch);
           return true;
         }
-        if (e.key === 'F4') {
+        if (!reviewing && e.key === 'F4') {
           changeAction('editSource', ch);
           return true;
         }
@@ -296,6 +297,7 @@ function CommitInfo({ c, single }: { c: CommitDetails; single: boolean }) {
 
 export function RightPanel() {
   const s = useStore();
+  const reviewing = !!s.review;
   const groupMenu = (): MenuEntry[] => [
     {
       label: t('Group By'),
@@ -303,19 +305,19 @@ export function RightPanel() {
       children: [
         { separator: true, label: t('Group By') },
         { label: t('Directory'), checked: s.settings.changesGroupByDirectory, action: () => store.updateSettings({ changesGroupByDirectory: !s.settings.changesGroupByDirectory }) },
-        { label: t('Repository'), checked: s.init.multi && s.settings.changesGroupByRepository, disabled: !s.init.multi, action: () => store.updateSettings({ changesGroupByRepository: !s.settings.changesGroupByRepository }) },
+        ...(!reviewing ? [{ label: t('Repository'), checked: s.init.multi && s.settings.changesGroupByRepository, disabled: !s.init.multi, action: () => store.updateSettings({ changesGroupByRepository: !s.settings.changesGroupByRepository }) }] : []),
       ],
     },
-    layoutMenu(),
+    ...(!reviewing ? [layoutMenu()] : []),
   ];
-  const allChanges = s.details?.changes ?? [];
+  const allChanges = s.displayedDetails?.changes ?? [];
   const tree = (
     <div class="right" style={{ height: '100%' }}>
       <Toolbar>
         <ActionButton icon="vcs/diff" tip={t('Show Diff')} shortcut="Ctrl+D" disabled={!allChanges.length} onClick={() => changeAction('diff', allChanges)} />
-        <ActionButton icon="vcs/revert" tip={t('Revert Selected Changes')} disabled={!allChanges.length} onClick={() => changeAction('revertSelected', allChanges)} />
-        <ActionButton icon="general/history" tip={t('History Up to Here')} disabled={allChanges.length !== 1} onClick={() => changeAction('historyUpToHere', allChanges)} />
-        {s.filters.paths.length > 0 && (
+        {!reviewing && <ActionButton icon="vcs/revert" tip={t('Revert Selected Changes')} disabled={!allChanges.length} onClick={() => changeAction('revertSelected', allChanges)} />}
+        {!reviewing && <ActionButton icon="general/history" tip={t('History Up to Here')} disabled={allChanges.length !== 1} onClick={() => changeAction('historyUpToHere', allChanges)} />}
+        {!reviewing && s.filters.paths.length > 0 && (
           <ActionButton icon="nodes/folder" tip={t('Show Only Affected Changes')} toggled={s.settings.showOnlyAffectedChanges} onClick={() => store.updateSettings({ showOnlyAffectedChanges: !s.settings.showOnlyAffectedChanges })} />
         )}
         <ActionButton icon="general/show" tip={t('View Options')} menu={groupMenu} />
@@ -326,7 +328,7 @@ export function RightPanel() {
       <ChangesTree />
     </div>
   );
-  if (!s.settings.showDetails) return tree;
+  if (reviewing || !s.settings.showDetails) return tree;
   return (
     <Split vertical persistKey="details" initial={persisted('detailsHeight', 240)} second min={60}>
       {tree}

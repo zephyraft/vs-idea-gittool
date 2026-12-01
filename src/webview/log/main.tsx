@@ -1,8 +1,9 @@
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { MergeRequestReview } from '../../shared/logProtocol';
 import '../lib/base.css';
 import './log.css';
-import { Split } from '../lib/components';
+import { ActionButton, Split } from '../lib/components';
 import { Icon } from '../lib/icons';
 import { shortcutKey } from '../lib/keys';
 import { t } from '../lib/l10n';
@@ -140,6 +141,24 @@ function OperationBanner() {
   );
 }
 
+function ReviewDiff({ review, filesWidth }: { review: MergeRequestReview; filesWidth: number }) {
+  return (
+    <div class="log-root review-root">
+      <div class="banner compare-banner">
+        <ActionButton icon="general/left" tip={t('Back to Git Log')} onClick={() => send('closeReview')} />
+        <span title={review.title}>{`!${review.iid} ${review.title}`}</span>
+        <span class="spacer" />
+        <span>{t('{0} into {1}', review.sourceBranch, review.targetBranch)}</span>
+        <ActionButton icon="general/externalTools" tip={t('Open Merge Request in Browser')} onClick={() => send('openReviewLink')} />
+      </div>
+      <Split persistKey="reviewFiles" initial={filesWidth} min={140}>
+        <RightPanel />
+        <DiffPreview />
+      </Split>
+    </div>
+  );
+}
+
 function App() {
   const s = useStore();
   const [goTo, setGoTo] = useState(false);
@@ -149,6 +168,7 @@ function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (store.review) return;
       const ctrl = e.ctrlKey || e.metaKey;
       if (ctrl && e.key.toLowerCase() === 'f') {
         e.preventDefault();
@@ -167,6 +187,8 @@ function App() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
+
+  if (s.review) return <ReviewDiff review={s.review} filesWidth={settings.rightWidth} />;
 
   const center = (
     <div class="center">

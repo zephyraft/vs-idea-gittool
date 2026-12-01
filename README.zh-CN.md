@@ -27,6 +27,10 @@
 
 ## 安装
 
+本分支打包为 **IdeaGitTool (Zephyraft)**，扩展 ID 为 `zephyraft.ideagittool`。运行 `npm run package` 并安装生成的 VSIX。如果已经安装官方版，请在使用本分支前在工作区禁用官方版。
+
+### 官方插件市场版本
+
 ```
 code --install-extension ideagittool.ideagittool
 ```

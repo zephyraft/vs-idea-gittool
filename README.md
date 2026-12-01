@@ -25,6 +25,10 @@ Also included: Local History, inline blame, a multi-repository log, worktrees, a
 
 ## Installation
 
+This fork builds as **IdeaGitTool (Zephyraft)** with extension ID `zephyraft.ideagittool`. Run `npm run package` and install the resulting VSIX. If the upstream extension is installed, disable it in the workspace before using this fork.
+
+### Upstream Marketplace version
+
 ```
 code --install-extension ideagittool.ideagittool
 ```

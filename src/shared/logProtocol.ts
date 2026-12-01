@@ -129,6 +129,7 @@ export interface LogInit {
   me: { name: string; email: string };
   /** For compare tabs: banner text. */
   compare?: { ref: string; with: string };
+  review?: MergeRequestReview;
   /** Hash to select after loading. */
   select?: string;
 }
@@ -179,6 +180,16 @@ export interface DetailsResult {
   revs?: Record<string, { left: string; right: string }>;
   /** For merge commits shown with "Show Changes to Parents". */
   toParents?: { parent: string; changes: Change[] }[];
+}
+
+export interface MergeRequestReview {
+  iid: string;
+  title: string;
+  root: string;
+  sourceBranch: string;
+  targetBranch: string;
+  url: string;
+  diff: DetailsResult;
 }
 
 export interface ContextInfo {

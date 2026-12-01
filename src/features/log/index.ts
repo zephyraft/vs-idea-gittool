@@ -4,10 +4,12 @@ import { translate } from '../../shared/l10n';
 import { Ctx } from '../../context';
 import { Repository } from '../../git/repository';
 import { getExtensionUri } from '../../host/webviewHost';
+import type { MergeRequestReview } from '../../shared/logProtocol';
 import { registerAnnotate } from './annotate';
 import { registerInlineBlame } from './inlineBlame';
 import { registerCompare } from './compare';
 import { EMPTY_FILTERS, filtersTitle, LogFilters, LogOptions } from './filters';
+import { registerGitLabReview } from './gitLabReview';
 import { LogTab, LogTabState } from './logTab';
 import { showLogOnStartup } from './startup';
 import { fileFromArg } from './util';
@@ -29,6 +31,7 @@ interface OpenTab {
 class LogTabs {
   private readonly tabs: OpenTab[] = [];
   private logView: vscode.WebviewView | undefined;
+  private pendingReview: MergeRequestReview | undefined;
 
   constructor(private readonly ctx: Ctx) {}
 
@@ -45,6 +48,24 @@ class LogTabs {
 
   main(): OpenTab | undefined {
     return this.tabs.find(t => t.main);
+  }
+
+  async showReview(review: MergeRequestReview) {
+    this.pendingReview = review;
+    try {
+      await this.showMain();
+      this.applyPendingReview();
+    } catch (error) {
+      if (this.pendingReview === review) this.pendingReview = undefined;
+      throw error;
+    }
+  }
+
+  private applyPendingReview() {
+    const main = this.main();
+    if (!main || !this.pendingReview) return;
+    main.tab.showReview(this.pendingReview);
+    this.pendingReview = undefined;
   }
 
   /** Opens or reveals the main log. */
@@ -112,6 +133,7 @@ class LogTabs {
     tab.onTitle(() => (view.description = filtersTitle(tab.state.filters)));
     const entry: OpenTab = { tab, view, main: true };
     this.tabs.push(entry);
+    this.applyPendingReview();
     view.onDidDispose(() => {
       tab.dispose();
       const i = this.tabs.indexOf(entry);
@@ -203,6 +225,7 @@ export function register(ctx: Ctx) {
 
   registerInlineBlame(ctx, registerAnnotate(ctx));
   registerCompare(ctx, (repo, state) => tabs.newTab(repo, state));
+  registerGitLabReview(ctx, review => tabs.showReview(review));
 
   // With ideagittool.log.openOnStartup (off by default), show the log on startup: in the "Git" panel
   // at the bottom, or in the editor with ideagittool.log.showInEditor.

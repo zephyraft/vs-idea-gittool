@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { DetailsResult, LogFiltersDto, LogInit, LogOptionsDto, LogRepo, LogUiSettings, RefreshEvent, RowData, RowsResult, SignatureInfo } from '../../shared/logProtocol';
+import type { DetailsResult, LogFiltersDto, LogInit, LogOptionsDto, LogRepo, LogUiSettings, MergeRequestReview, RefreshEvent, RowData, RowsResult, SignatureInfo } from '../../shared/logProtocol';
 import type { Change, Ref } from '../../shared/types';
-import { boot, call, on } from '../lib/rpc';
+import { boot, call, on, send } from '../lib/rpc';
 
 const CHUNK = 200;
 
@@ -36,6 +36,7 @@ class LogStore {
   lead = -1;
   anchor = -1;
   details: DetailsResult | null = null;
+  review = this.init.review;
   detailsLoading = false;
   showChangesToParents = false;
   /** Index to scroll to (consumed by the table). */
@@ -58,7 +59,17 @@ class LogStore {
     return this.init.root;
   }
 
+  get displayedDetails() {
+    return this.review?.diff ?? this.details;
+  }
+
   async start() {
+    on('review', (review: MergeRequestReview | undefined) => {
+      this.review = review;
+      this.previewChange = undefined;
+      this.emit();
+    });
+    send('reviewState');
     on('refresh', async (d: RefreshEvent) => {
       this.refs = d.refs;
       this.head = d.head;
