@@ -152,6 +152,8 @@ export class LogTab implements vscode.Disposable {
       saveSettings: (s: LogUiSettings) => this.saveSettings(s),
       authors: () => this.authors(),
       find: (p: string | { q: string; label?: string }) => (typeof p === 'string' ? this.find(p) : this.find(p.q, p.label)),
+      // Selecting a branch may legitimately miss the current filters. Only explicit searches prompt.
+      findBranchHead: (hash: string) => this.findIndex(hash),
       commitAction: (p: { id: string; hashes: string[]; arg?: string }) => this.commitAction(p.id, p.hashes, p.arg),
       changeAction: (p: { id: string; changes: Change[]; left: string; right: string; hashes: string[] }) => this.changeAction(p.id, p.changes, p.left, p.right, p.hashes),
       branchAction: (p: { id: string; name: string; type: string; root?: string; roots?: string[] }) => this.branchAction(p.id, p.name, p.type, p.root, p.roots),
@@ -388,6 +390,7 @@ export class LogTab implements vscode.Disposable {
 
   /** Finds a commit or reference. label names it in the messages (e.g. the branch whose head hash is q). */
   private async find(q: string, label?: string): Promise<{ index: number; hash: string } | undefined> {
+    const generation = this.model.generation;
     let hash: string | undefined;
     for (const repo of this.model.repositories) {
       const ref = repo.refs.find(r => r.name === q || r.fullName === q);
@@ -398,12 +401,14 @@ export class LogTab implements vscode.Disposable {
       }
       if (hash) break;
     }
+    if (generation !== this.model.generation) return undefined;
     if (!hash) {
       void vscode.window.showWarningMessage(translate('{0} not found', q));
       return undefined;
     }
     const i = await this.findIndex(hash);
     if (i < 0) {
+      if (generation !== this.model.generation) return undefined;
       const viewAndReset = translate('View and reset filters');
       const viewInNewTab = translate('View in new tab');
       const name = label ?? (/^[0-9a-f]{40}$/i.test(q) ? q.slice(0, 8) : q);

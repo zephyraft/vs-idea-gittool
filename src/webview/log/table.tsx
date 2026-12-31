@@ -325,7 +325,7 @@ export function LogTable() {
             <>
               {t('No commits matching filters')}
               <br />
-              <span class="link" onClick={() => void s.setFilters({ ...s.filters, branches: [], users: [], paths: [], text: '', since: undefined, until: undefined })}>
+              <span class="link" onClick={() => void s.setFilters({ ...s.filters, branches: [], branchRoots: undefined, users: [], paths: [], text: '', since: undefined, until: undefined })}>
                 {t('Reset filters')}
               </span>
             </>

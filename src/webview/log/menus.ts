@@ -323,7 +323,7 @@ function toggleCherryPicked() {
     return;
   }
   const pick = (name: string) => () => {
-    void store.setFilters({ ...store.filters, branches: [name] }).then(() => store.loadCherryPicked(name));
+    void store.setBranches([name]).then(() => store.loadCherryPicked(name));
   };
   const seen = new Set<string>();
   const refs = store.refs.filter(r => r.type !== 'tag' && r.name !== store.currentBranch && !seen.has(r.name) && seen.add(r.name));

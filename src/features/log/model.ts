@@ -126,7 +126,7 @@ export class LogModel {
     let hashHit: Commit | undefined;
     for (const repo of this.repos) {
       if (repo.info.empty) continue;
-      const f = this.repos.length > 1 ? filtersForRepo(resolved, repo, primary) : resolved;
+      const f = this.repos.length > 1 || resolved.branchRoots?.length ? filtersForRepo(resolved, repo, primary) : resolved;
       if (!f) continue;
       // A hash in the text filter shows that commit (IntelliJ: "Text or hash").
       if (!hashHit && f.text && HASH_RE.test(f.text.trim())) {

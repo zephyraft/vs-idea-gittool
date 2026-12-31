@@ -173,6 +173,10 @@ class LogStore {
     }
   }
 
+  setBranches(branches: string[], branchRoots?: string[]) {
+    return this.setFilters({ ...this.filters, branches, branchRoots });
+  }
+
   async setFilters(filters: LogFiltersDto, options: LogOptionsDto = this.options) {
     this.filters = filters;
     this.options = options;

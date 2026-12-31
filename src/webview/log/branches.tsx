@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { compareRefNames } from '../../shared/branchesTree';
 import type { Ref } from '../../shared/types';
 import { ActionButton, Toolbar, Tree, TreeNode } from '../lib/components';
@@ -78,6 +78,13 @@ export function BranchesPanel({ onHide }: { onHide: () => void }) {
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(persisted<string[]>('branchesExpanded', ['local', 'remote', 'head'])));
   const [selection, setSelection] = useState<Set<string>>(new Set());
+  const pendingNavigation = useRef<number>();
+  const navigationId = useRef(0);
+  const cancelNavigation = () => {
+    window.clearTimeout(pendingNavigation.current);
+    navigationId.current++;
+  };
+  useEffect(() => cancelNavigation, []);
   const settings = s.settings;
   const current = s.currentBranch;
 
@@ -201,28 +208,55 @@ export function BranchesPanel({ onHide }: { onHide: () => void }) {
     return out;
   };
 
+  const byRepository = store.init.multi && settings.branchesGroupByRepository;
+  const filterRefs = (refs: Ref[]) => {
+    const roots = byRepository ? refs.map(r => r.root ?? store.root) : undefined;
+    void store.setBranches(refs.map(r => r.name), roots);
+  };
+
   const filterBy = (n: Node) => {
-    if (n.key === 'head') return void store.setFilters({ ...store.filters, branches: ['HEAD'] });
+    cancelNavigation();
+    if (n.key === 'head') return void store.setBranches(['HEAD']);
     const r = n.data?.ref;
-    if (r) void store.setFilters({ ...store.filters, branches: [r.name] });
+    if (r) filterRefs([r]);
     else if (n.data?.group && n.children) {
-      const names: string[] = [];
-      const walk = (ns: Node[]) => ns.forEach(c => (c.data?.ref ? names.push(c.data.ref.name) : c.children && walk(c.children)));
+      const refs: Ref[] = [];
+      const walk = (ns: Node[]) => ns.forEach(c => (c.data?.ref ? refs.push(c.data.ref) : c.children && walk(c.children)));
       walk(n.children);
-      if (names.length) void store.setFilters({ ...store.filters, branches: names });
+      if (refs.length) filterRefs(refs);
     }
   };
 
-  const navigate = (n: Node) => {
+  const navigate = (n: Node, singleClick = false) => {
+    cancelNavigation();
+    const root = byRepository ? n.data?.ref?.root : undefined;
+    if (singleClick && root) {
+      const { roots, branchRoots } = store.filters;
+      if (roots?.length && !roots.includes(root)) return;
+      if (branchRoots?.length && !branchRoots.includes(root)) return;
+    }
     const hash = n.key === 'head' ? store.head.hash : n.data?.ref?.hash;
     if (!hash) return;
     const i = store.indexOfHash(hash);
+    if (i >= 0) return void store.selectIndex(i);
     const label = n.key === 'head' ? 'HEAD' : n.data?.ref?.name;
-    if (i >= 0) void store.selectIndex(i);
-    else void call<{ index: number; hash: string } | undefined>('find', { q: hash, label }).then(r => r && store.selectIndex(r.index, { hash: r.hash }));
+    const id = navigationId.current;
+    const generation = store.generation;
+    const findHead = async () => {
+      if (generation !== store.generation) return;
+      if (singleClick) {
+        const index = await call<number>('findBranchHead', hash);
+        if (index >= 0 && id === navigationId.current && generation === store.generation) void store.selectIndex(index, { hash });
+        return;
+      }
+      const result = await call<{ index: number; hash: string } | undefined>('find', { q: hash, label });
+      if (result && id === navigationId.current) void store.selectIndex(result.index, { hash: result.hash });
+    };
+    // Both mouse downs precede double-click. Give the branch filter priority over a lookup in the old log.
+    if (singleClick) pendingNavigation.current = window.setTimeout(findHead, 500);
+    else void findHead();
   };
 
-  const byRepository = store.init.multi && settings.branchesGroupByRepository;
   const settingsMenu = (): MenuEntry[] => [
     { separator: true, label: t('On Single Click') },
     { label: t('Update Branch Filter'), checked: settings.branchesSingleClickFilter, action: () => store.updateSettings({ branchesSingleClickFilter: true, branchesSingleClickNavigate: false }) },
@@ -297,10 +331,11 @@ export function BranchesPanel({ onHide }: { onHide: () => void }) {
           }}
           selection={selection}
           onSelectionChange={(sel2, lead) => {
+            cancelNavigation();
             setSelection(sel2);
             if (lead && sel2.size === 1) {
               if (settings.branchesSingleClickFilter) filterBy(lead);
-              else if (settings.branchesSingleClickNavigate) navigate(lead);
+              else if (settings.branchesSingleClickNavigate) navigate(lead, true);
             }
           }}
           onOpen={n => filterBy(n)}
@@ -327,7 +362,7 @@ export function BranchesPanel({ onHide }: { onHide: () => void }) {
               const pairRoot = refs[0]?.root ?? store.root;
               showMenu(
                 [
-                  { label: t('Update Branch Filter'), action: () => void store.setFilters({ ...store.filters, branches: refs.map(x => x.name) }) },
+                  { label: t('Update Branch Filter'), action: () => filterRefs(refs) },
                   { separator: true },
                   { label: t('Compare Branches'), disabled: !pair, action: () => pair && send('command', { id: 'ideagittool.compareRefs', args: { root: pairRoot, ...pair } }) },
                   { label: t('Show Files Diff'), disabled: !pair, action: () => pair && send('command', { id: 'ideagittool.compareRefs.files', args: { root: pairRoot, ...pair } }) },

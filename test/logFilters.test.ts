@@ -1,6 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMPTY_FILTERS, isStructureBroken, logArgs } from '../src/features/log/filters';
+import { EMPTY_FILTERS, filtersForRepo, filtersTitle, isStructureBroken, logArgs } from '../src/features/log/filters';
+
+test('grouped branch filters distinguish identical names and keep each selection paired with its repository', () => {
+  const refs = ['dev/4.5.0', 'main'].map(name => ({ name, fullName: 'refs/heads/' + name }));
+  const a = { root: '/poc/ez-operation', refs };
+  const b = { root: '/poc/flume-ttm2kafka', refs };
+  const shared = { ...EMPTY_FILTERS, branches: ['dev/4.5.0'] };
+  const scoped = { ...shared, branchRoots: [a.root] };
+  assert.equal(filtersTitle(scoped), 'ez-operation · dev/4.5.0');
+  assert.deepEqual(filtersForRepo(scoped, a, a.root)?.branches, shared.branches);
+  assert.equal(filtersForRepo(scoped, b, a.root), undefined);
+  assert.deepEqual(filtersForRepo(shared, b, a.root)?.branches, shared.branches);
+  assert.equal(filtersForRepo({ ...scoped, roots: [b.root] }, a, a.root), undefined);
+
+  const multi = { ...shared, branches: ['dev/4.5.0', 'main'], branchRoots: [a.root, b.root] };
+  assert.deepEqual(filtersForRepo(multi, a, a.root)?.branches, ['dev/4.5.0']);
+  assert.deepEqual(filtersForRepo(multi, b, a.root)?.branches, ['main']);
+});
 
 test('default log shows all refs in topological order', () => {
   assert.deepEqual(logArgs(EMPTY_FILTERS, { sort: 'topo', firstParent: false }), ['--topo-order', '--branches', '--remotes', '--tags', 'HEAD', '--']);

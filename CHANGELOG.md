@@ -2,6 +2,8 @@
 
 ## 0.5.1-legacy
 
+- Filter the log by repository and branch when grouped by repository. Show the repository name in the filter and log title to distinguish branches with the same name.
+- Prevent double-clicks from searching the previous log and skip filter warnings when a single click selects a branch outside the current log.
 - Include upstream 0.5.1 changes while keeping support for VS Code 1.85.2.
 - Add GitLab merge request review to the Git log and use the Zephyraft publisher ID.
 

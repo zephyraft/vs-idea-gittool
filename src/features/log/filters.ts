@@ -1,8 +1,12 @@
 // Log filters (VcsLogFilterCollection) and their translation to `git log` arguments.
 
+import { branchFilterText } from '../../shared/logProtocol';
+
 export interface LogFilters {
   /** Branch / ref filter. Empty = all branches (IntelliJ's "Branch: All"). Items are ref names or revision ranges. */
   branches: string[];
+  /** Optional repository for each branch selected in the grouped tree. */
+  branchRoots?: string[];
   /** Author patterns; "me" is resolved by the caller. */
   users: string[];
   /** Unix seconds. */
@@ -80,7 +84,11 @@ export function filtersForRepo(f: LogFilters, repo: RepoLike, primaryRoot: strin
   if (f.roots?.length && !f.roots.includes(repo.root)) return undefined;
   let branches = f.branches;
   if (branches.length) {
-    branches = branches.filter(b => b === 'HEAD' || /\.\.|[\^~]/.test(b) || HASH_RE.test(b) || repo.refs.some(r => r.name === b || r.fullName === b));
+    branches = branches.filter((b, index) => {
+      const root = f.branchRoots?.[index];
+      if (root && root !== repo.root) return false;
+      return b === 'HEAD' || /\.\.|[\^~]/.test(b) || HASH_RE.test(b) || repo.refs.some(r => r.name === b || r.fullName === b);
+    });
     if (!branches.length) return undefined;
   }
   let paths = f.paths;
@@ -97,7 +105,7 @@ export function filtersForRepo(f: LogFilters, repo: RepoLike, primaryRoot: strin
       .filter((p): p is string => p !== undefined);
     if (!paths.length) return undefined;
   }
-  return { ...f, branches, paths };
+  return { ...f, branches, branchRoots: undefined, paths };
 }
 
 function isAbsolute(p: string) {
@@ -108,6 +116,5 @@ function isAbsolute(p: string) {
 export function filtersTitle(f: LogFilters): string {
   if (f.lines) return `${f.lines.path.slice(f.lines.path.lastIndexOf('/') + 1)}:${f.lines.start}-${f.lines.end}`;
   if (f.follow && f.paths.length === 1) return f.paths[0].slice(f.paths[0].lastIndexOf('/') + 1);
-  if (f.branches.length) return f.branches.join(', ');
-  return '';
+  return branchFilterText(f);
 }

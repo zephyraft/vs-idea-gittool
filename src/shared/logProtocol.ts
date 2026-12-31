@@ -4,6 +4,8 @@ import { DEFAULT_COLUMN_ORDER, LogColumn } from './logColumns';
 
 export interface LogFiltersDto {
   branches: string[];
+  /** Repository path for each branch at the same index when selected by repository. */
+  branchRoots?: string[];
   users: string[];
   since?: number;
   until?: number;
@@ -15,6 +17,13 @@ export interface LogFiltersDto {
   lines?: { path: string; start: number; end: number };
   /** Multi-root log: shown roots (empty = all). */
   roots?: string[];
+}
+
+export function branchFilterText(filters: LogFiltersDto): string {
+  return filters.branches.map((name, index) => {
+    const root = filters.branchRoots?.[index];
+    return root ? `${root.split(/[\\/]/).pop()} · ${name}` : name;
+  }).join(', ');
 }
 
 export interface LogOptionsDto {

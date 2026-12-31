@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { LogFiltersDto } from '../../shared/logProtocol';
+import { branchFilterText, type LogFiltersDto } from '../../shared/logProtocol';
 import { ActionButton } from '../lib/components';
 import { Icon } from '../lib/icons';
 import { t } from '../lib/l10n';
@@ -104,7 +104,7 @@ function branchMenu(): MenuEntry[] {
   const refs = store.refs;
   const pick = (v: string[]) => () => {
     remember('branch', v);
-    setFilter({ branches: v });
+    void store.setBranches(v);
   };
   const locals = refs.filter(r => r.type === 'local');
   const remotes = refs.filter(r => r.type === 'remote');
@@ -128,11 +128,20 @@ function branchMenu(): MenuEntry[] {
     for (const r of rec) entries.push({ label: r.join(', '), action: pick(r) });
   }
   entries.push({ separator: true });
-  entries.push({ label: t('Local'), children: locals.map(r => ({ label: r.name, icon: r.favorite ? 'nodes/star' : undefined, action: pick([r.name]) })) });
-  const byRemote = new Map<string, string[]>();
-  for (const r of remotes) byRemote.set(r.remote ?? '', [...(byRemote.get(r.remote ?? '') ?? []), r.name]);
-  for (const [remote, names] of byRemote) entries.push({ label: remote, children: names.map(n => ({ label: n, action: pick([n]) })) });
-  if (tags.length) entries.push({ label: t('Tags'), children: tags.map(r => ({ label: r.name, icon: 'nodes/tag', action: pick([r.name]) })) });
+  const refEntry = (ref: typeof refs[number]): MenuEntry => {
+    const root = store.settings.branchesGroupByRepository && store.init.multi ? ref.root : undefined;
+    return {
+      label: ref.name,
+      hint: root && store.repos.find(repo => repo.root === root)?.name,
+      icon: ref.type === 'tag' ? 'nodes/tag' : ref.favorite ? 'nodes/star' : undefined,
+      action: root ? () => void store.setBranches([ref.name], [root]) : pick([ref.name]),
+    };
+  };
+  entries.push({ label: t('Local'), children: locals.map(refEntry) });
+  const byRemote = new Map<string, MenuEntry[]>();
+  for (const r of remotes) byRemote.set(r.remote ?? '', [...(byRemote.get(r.remote ?? '') ?? []), refEntry(r)]);
+  for (const [remote, children] of byRemote) entries.push({ label: remote, children });
+  if (tags.length) entries.push({ label: t('Tags'), children: tags.map(refEntry) });
   return entries;
 }
 
@@ -248,6 +257,7 @@ export function FilterBar({ onGoTo }: { onGoTo: () => void }) {
   const s = useStore();
   const f = s.filters;
   const graphRef = useRef<HTMLSpanElement>(null);
+  const branchText = branchFilterText(f);
   const history = s.init.mode === 'history';
   const selectedNotInHead = s.selectedRows().some(r => !r.b);
   return (
@@ -256,10 +266,10 @@ export function FilterBar({ onGoTo }: { onGoTo: () => void }) {
         <SearchField />
         <FilterChip
           name={t('Branch')}
-          tip={t('Filter by Branch')}
-          value={f.branches.length ? f.branches.join(', ') : undefined}
+          tip={f.branchRoots?.length ? branchText : t('Filter by Branch')}
+          value={branchText}
           onOpen={el => showMenu(branchMenu(), anchorBelow(el))}
-          onClear={() => setFilter({ branches: [] })}
+          onClear={() => void store.setBranches([])}
         />
         {!history && <FilterChip name={t('User')} tip={t('Filter by User')} value={f.users.length ? f.users.join(', ') : undefined} onOpen={async el => showMenu(await userMenu(), anchorBelow(el))} onClear={() => setFilter({ users: [] })} />}
         {!history && <FilterChip name={t('Date')} tip={t('Filter by Date')} value={dateText(f)} onOpen={el => showMenu(dateMenu(), anchorBelow(el))} onClear={() => setFilter({ since: undefined, until: undefined })} />}
