@@ -6,7 +6,7 @@ import { LONG_EDGE_SIZE, visualizeRow } from '../../git/graph';
 import { Repository } from '../../git/repository';
 import { openChangeDiff, openMultiDiff, REV_EMPTY, toGitUri } from '../../host/gitContent';
 import { showDialog } from '../../host/dialog';
-import { WebviewConnection } from '../../host/webviewHost';
+import { CancelledError, WebviewConnection } from '../../host/webviewHost';
 import {
   ContextInfo,
   DEFAULT_LOG_SETTINGS,
@@ -146,7 +146,7 @@ export class LogTab implements vscode.Disposable {
     conn.handleAll({
       rows: (p: { start: number; count: number }) => this.rows(p.start, p.count),
       setFilters: (p: { filters: LogFilters; options: LogOptions }) => this.setFilters(p.filters, p.options),
-      details: (p: { hashes: string[]; toParents?: boolean }) => this.details(p.hashes, p.toParents),
+      details: (p: { hashes: string[]; toParents?: boolean; gen?: number }) => this.details(p.hashes, p.toParents, p.gen),
       containing: (hash: string) => this.containing(hash),
       contextInfo: (hashes: string[]) => this.contextInfo(hashes),
       saveSettings: (s: LogUiSettings) => this.saveSettings(s),
@@ -310,9 +310,16 @@ export class LogTab implements vscode.Disposable {
     return groups;
   }
 
-  private async details(hashes: string[], toParents?: boolean): Promise<DetailsResult> {
-    const ordered = [...hashes].sort((a, b) => this.model.indexOf(a) - this.model.indexOf(b));
-    const parentsOf = (h: string) => this.model.rows[this.model.indexOf(h)]?.commit.parents;
+  private async details(hashes: string[], toParents?: boolean, gen = this.model.generation): Promise<DetailsResult> {
+    // A delayed selection must never fall back to the primary repository after a log reset.
+    if (gen !== this.model.generation || !hashes.length) throw new CancelledError();
+    const rows = this.model.rows;
+    const indices = new Map(hashes.map(hash => [hash, this.model.indexOf(hash)]));
+    const indexOf = (hash: string) => indices.get(hash) ?? -1;
+    if (hashes.some(hash => indexOf(hash) < 0)) throw new CancelledError();
+    const ordered = [...hashes].sort((a, b) => indexOf(a) - indexOf(b));
+    const parentsOf = (h: string) => rows[indexOf(h)].commit.parents;
+    const repo = this.repoOf(ordered[0]);
     const groups = this.groupByRepo(ordered);
     if (groups.size > 1) {
       const details = [];
@@ -324,11 +331,10 @@ export class LogTab implements vscode.Disposable {
         changes.push(...r.changes);
         revs[repo.root] = { left: r.left, right: r.right };
       }
-      details.sort((a, b) => this.model.indexOf(a.hash) - this.model.indexOf(b.hash));
-      const first = revs[this.repoOf(ordered[0]).root];
+      details.sort((a, b) => indexOf(a.hash) - indexOf(b.hash));
+      const first = revs[repo.root];
       return { details, changes, left: first.left, right: first.right, revs };
     }
-    const repo = this.repoOf(ordered[0]);
     const details = await loadDetails(repo, ordered.slice(0, 50));
     const { changes, left, right } = await loadChanges(repo, ordered, parentsOf);
     let toParentsResult: DetailsResult['toParents'];
@@ -338,6 +344,7 @@ export class LogTab implements vscode.Disposable {
   }
 
   private async containing(hash: string): Promise<string[]> {
+    if (this.model.indexOf(hash) < 0) return [];
     const repo = this.repoOf(hash);
     const branches = await containingBranches(repo, hash);
     const inHead = await repo.exec(['merge-base', '--is-ancestor', hash, 'HEAD'], { allowFailure: true, quiet: true });

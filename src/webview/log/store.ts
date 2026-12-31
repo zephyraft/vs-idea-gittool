@@ -76,10 +76,13 @@ class LogStore {
       this.repos = d.repos;
       const keep = [...this.selection];
       this.resetRows(d.total, d.done, d.gen);
+      const generation = this.generation;
       if (this.cherryPick) void this.loadCherryPicked(this.cherryPick.branch);
       if (this.myBranches) void this.loadMyBranches();
       await this.ensureRows(0, CHUNK);
+      if (generation !== this.generation) return;
       // Keep the selection on the same commits when they are still loaded.
+      this.loading = false;
       this.reselect(keep);
     });
     on('select', (d: { hash: string; index: number; total: number }) => {
@@ -126,6 +129,13 @@ class LogStore {
   }
 
   resetRows(total: number, done: boolean, modelGen?: number) {
+    if (modelGen === undefined || modelGen !== this.modelGen) {
+      clearTimeout(this.detailsTimer);
+      this.detailsGen++;
+      this.detailsLoading = false;
+      this.details = null;
+      if (!this.review) this.previewChange = undefined;
+    }
     this.generation++;
     this.modelGen = modelGen;
     this.rows = new Map();
@@ -182,12 +192,16 @@ class LogStore {
     this.options = options;
     this.loading = true;
     this.resetRows(0, false);
+    const request = this.generation;
     this.emit();
     const res = await call<{ total: number; done: boolean; title: string; gen: number }>('setFilters', { filters, options });
+    if (request !== this.generation) return;
     this.title = res.title;
     this.resetRows(res.total, res.done, res.gen);
+    const generation = this.generation;
     if (this.cherryPick && !(filters.branches.length === 1 && filters.branches[0] === this.cherryPick.branch)) this.cherryPick = undefined;
     await this.ensureRows(0, CHUNK);
+    if (generation !== this.generation) return;
     this.loading = false;
     const keep = [...this.selection];
     this.reselect(keep);
@@ -252,12 +266,15 @@ class LogStore {
 
   async selectIndex(i: number, opts: { hash?: string; shift?: boolean; toggle?: boolean; noScroll?: boolean } = {}) {
     if (i < 0) return;
+    const generation = this.generation;
     if (!this.rows.has(i)) await this.ensureRows(i - CHUNK / 2, i + CHUNK / 2);
+    if (generation !== this.generation) return;
     const row = this.rows.get(i);
-    if (!row) return;
+    if (!row || (opts.hash && row.h !== opts.hash)) return;
     if (opts.shift && this.anchor >= 0) {
       const sel = new Set<string>();
       await this.ensureRows(Math.min(this.anchor, i), Math.max(this.anchor, i) + 1);
+      if (generation !== this.generation) return;
       for (let j = Math.min(this.anchor, i); j <= Math.max(this.anchor, i); j++) {
         const r = this.rows.get(j);
         if (r) sel.add(r.h);
@@ -288,9 +305,11 @@ class LogStore {
   }
 
   async loadDetails() {
+    clearTimeout(this.detailsTimer);
     const hashes = [...this.selection];
     const gen = ++this.detailsGen;
     if (!hashes.length) {
+      this.detailsLoading = false;
       this.details = null;
       this.emit();
       return;
@@ -298,7 +317,7 @@ class LogStore {
     this.detailsLoading = true;
     this.emit();
     try {
-      const d = await call<DetailsResult>('details', { hashes, toParents: this.showChangesToParents });
+      const d = await call<DetailsResult>('details', { hashes, toParents: this.showChangesToParents, gen: this.modelGen });
       if (gen !== this.detailsGen) return;
       this.details = d;
     } catch {
