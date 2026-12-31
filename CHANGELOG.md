@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1-legacy
+
+- Include upstream 0.5.1 changes while keeping support for VS Code 1.85.2.
+- Add GitLab merge request review to the Git log and use the Zephyraft publisher ID.
+
 ## 0.5.0-legacy
 
 - Publish the VS Code 1.85.2 compatibility build under the legacy version number.
